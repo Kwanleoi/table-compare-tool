@@ -1,0 +1,936 @@
+/* === Reset & Base === */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: #f0f2f5;
+    color: #333;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+/* === App Container === */
+.app-container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* === Header === */
+.app-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.app-header h1 {
+    font-size: 28px;
+    color: #1a1a2e;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #666;
+    font-size: 14px;
+}
+
+.btn-clear-cache {
+    margin-top: 10px;
+    padding: 4px 14px;
+    font-size: 12px;
+    border: 1px solid #d9d9d9;
+    background: white;
+    color: #999;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-clear-cache:hover {
+    border-color: #ff4d4f;
+    color: #ff4d4f;
+}
+
+/* === Steps Indicator === */
+.steps-indicator {
+    display: flex;
+    justify-content: center;
+    gap: 60px;
+    margin-bottom: 30px;
+}
+
+.step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.4;
+    transition: opacity 0.3s;
+}
+
+.step.active {
+    opacity: 1;
+}
+
+.step.completed {
+    opacity: 0.8;
+}
+
+.step-number {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    color: #666;
+}
+
+.step.active .step-number {
+    background: #4a90d9;
+    color: white;
+}
+
+.step.completed .step-number {
+    background: #52c41a;
+    color: white;
+}
+
+.step-label {
+    font-size: 14px;
+    color: #666;
+}
+
+.step.active .step-label {
+    color: #333;
+    font-weight: 500;
+}
+
+/* === Panels === */
+.step-panel {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.step-panel.hidden {
+    display: none;
+}
+
+.step-panel h2 {
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.hint {
+    color: #888;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+/* === Upload Area === */
+.upload-area {
+    border: 2px dashed #d9d9d9;
+    border-radius: 8px;
+    padding: 50px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 20px;
+}
+
+.upload-area:hover,
+.upload-area.drag-over {
+    border-color: #4a90d9;
+    background: #f0f7ff;
+}
+
+.upload-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+}
+
+.upload-area p {
+    color: #666;
+    font-size: 14px;
+}
+
+/* === Uploaded Files List === */
+.uploaded-files {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.file-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e8e8e8;
+}
+
+.file-item-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.file-item-icon {
+    font-size: 20px;
+}
+
+.file-item-name {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.file-item-meta {
+    font-size: 12px;
+    color: #888;
+}
+
+.file-item-remove {
+    background: none;
+    border: none;
+    color: #ff4d4f;
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.file-item-remove:hover {
+    background: #fff1f0;
+}
+
+/* === Buttons === */
+.btn {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background: #4a90d9;
+    color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: #357abd;
+}
+
+.btn-secondary {
+    background: #f0f0f0;
+    color: #333;
+}
+
+.btn-secondary:hover {
+    background: #e0e0e0;
+}
+
+.btn-export {
+    background: #52c41a;
+    color: white;
+}
+
+.btn-export:hover {
+    background: #45a518;
+}
+
+.step-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #f0f0f0;
+}
+
+/* === Relation Config (新版) === */
+.relation-config {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.config-section {
+    padding: 16px;
+    background: #fafafa;
+    border-radius: 8px;
+    border: 1px solid #e8e8e8;
+}
+
+.config-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 12px;
+    color: #333;
+}
+
+.config-desc {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 12px;
+}
+
+.config-select {
+    padding: 8px 12px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    font-size: 14px;
+    min-width: 250px;
+}
+
+/* Lookup Config Items */
+.lookup-item {
+    padding: 14px;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid #e8e8e8;
+    margin-bottom: 10px;
+}
+
+.lookup-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.lookup-table-name {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.lookup-item-body {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.lookup-field {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.lookup-field label {
+    font-size: 13px;
+    color: #555;
+    white-space: nowrap;
+}
+
+.lookup-field select {
+    padding: 6px 12px;
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    font-size: 13px;
+    min-width: 150px;
+}
+
+.lookup-arrow {
+    font-size: 18px;
+    color: #4a90d9;
+    font-weight: bold;
+}
+
+.lookup-hint {
+    font-size: 12px;
+    color: #999;
+}
+
+.lookup-chain-hint {
+    margin-top: 8px;
+    font-size: 11px;
+    color: #aaa;
+    padding-left: 4px;
+}
+
+/* 来源列多选区域 */
+.lookup-source-cols {
+    margin-top: 10px;
+    padding: 10px 12px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    border: 1px dashed #e0e0e0;
+}
+
+.source-cols-label {
+    display: block;
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.source-cols-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.source-col-item {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 8px;
+    background: white;
+    border: 1px solid #e8e8e8;
+    border-radius: 3px;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+.source-col-item:hover {
+    border-color: #4a90d9;
+}
+
+.source-col-item.select-all {
+    background: #e6f7ff;
+    border-color: #91d5ff;
+    font-weight: 500;
+}
+
+.source-col-item input[type="checkbox"] {
+    margin: 0;
+    width: 13px;
+    height: 13px;
+}
+
+.btn-remove-relation {
+    padding: 4px 12px;
+    border: 1px solid #ffccc7;
+    background: #fff1f0;
+    color: #ff4d4f;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.btn-remove-relation:hover {
+    background: #ff4d4f;
+    color: white;
+    border-color: #ff4d4f;
+}
+
+/* === Query Section === */
+.query-section {
+    margin-bottom: 24px;
+}
+
+.query-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.query-input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.query-input-group.full-width {
+    flex: 1;
+    min-width: 100%;
+}
+
+.query-input-group label {
+    font-size: 13px;
+    color: #555;
+    font-weight: 500;
+}
+
+.query-input-group select,
+.query-input-group input {
+    padding: 8px 12px;
+    border: 1px solid #d9d9d9;
+    border-radius: 6px;
+    font-size: 14px;
+    min-width: 200px;
+}
+
+.query-input-group input {
+    min-width: 100%;
+}
+
+.input-hint {
+    font-size: 12px;
+    color: #999;
+    margin-top: 2px;
+}
+
+.query-section > .btn {
+    margin-top: 12px;
+}
+
+/* === Result Stats === */
+.result-stats {
+    margin-bottom: 12px;
+    font-size: 13px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.stat-found {
+    color: #52c41a;
+    font-weight: 500;
+}
+
+.stat-notfound {
+    color: #ff4d4f;
+}
+
+.stat-linked {
+    color: #1890ff;
+    font-size: 12px;
+}
+
+/* === Result Table (视觉优化版) === */
+.result-table-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+    padding: 8px 12px;
+    background: #fafafa;
+    border: 1px solid #e8e8e8;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.toolbar-tip {
+    color: #999;
+}
+
+.hidden-count {
+    color: #ff4d4f;
+    font-weight: 500;
+    margin-left: auto;
+}
+
+.btn-small {
+    padding: 4px 12px;
+    font-size: 12px;
+    border: 1px solid #d9d9d9;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-small:hover {
+    border-color: #4a90d9;
+    color: #4a90d9;
+}
+
+.result-table-wrapper {
+    overflow: auto;
+    max-height: 70vh;
+    border: 1px solid #d9d9d9;
+    border-radius: 8px;
+    background: white;
+}
+
+.result-table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 13px;
+}
+
+.result-table th,
+.result-table td {
+    padding: 7px 14px;
+    border-bottom: 1px solid #eee;
+    border-right: 1px solid #f0f0f0;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.result-table th {
+    user-select: none;
+    cursor: context-menu;
+    font-size: 12px;
+    letter-spacing: 0.3px;
+}
+
+/* === 表头固定 + 视觉分区 === */
+.header-group th {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-bottom: none;
+}
+
+.header-cols th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-bottom: 2px solid #d9d9d9;
+}
+
+/* ID列 */
+.th-id {
+    background: #4a90d9 !important;
+    color: white !important;
+    min-width: 90px;
+    text-align: center;
+    font-weight: 700;
+    border-right: 2px solid #357abd !important;
+    position: sticky;
+    left: 0;
+    z-index: 5;
+}
+
+/* 分组表头 */
+.th-group {
+    font-weight: 700;
+}
+
+.th-primary {
+    background: #52c41a !important;
+    color: white !important;
+}
+
+.th-lookup {
+    background: #fa8c16 !important;
+    color: white !important;
+}
+
+/* === 关联表多色方案（最多6个表循环） === */
+/* 色号0：橙色系 */
+.lookup-group-0 { background: #fa8c16 !important; color: white !important; }
+.lookup-color-0 { background: #fff7e6 !important; color: #ad4e00; }
+.cell-lookup-0 { border-left: 2px solid #ffd591; }
+
+/* 色号1：紫色系 */
+.lookup-group-1 { background: #722ed1 !important; color: white !important; }
+.lookup-color-1 { background: #f9f0ff !important; color: #531dab; }
+.cell-lookup-1 { border-left: 2px solid #d3adf7; }
+
+/* 色号2：青色系 */
+.lookup-group-2 { background: #13c2c2 !important; color: white !important; }
+.lookup-color-2 { background: #e6fffb !important; color: #006d75; }
+.cell-lookup-2 { border-left: 2px solid #87e8de; }
+
+/* 色号3：品红系 */
+.lookup-group-3 { background: #eb2f96 !important; color: white !important; }
+.lookup-color-3 { background: #fff0f6 !important; color: #9e1068; }
+.cell-lookup-3 { border-left: 2px solid #ffadd2; }
+
+/* 色号4：靛蓝系 */
+.lookup-group-4 { background: #2f54eb !important; color: white !important; }
+.lookup-color-4 { background: #f0f5ff !important; color: #1d39c4; }
+.cell-lookup-4 { border-left: 2px solid #adc6ff; }
+
+/* 色号5：棕色系 */
+.lookup-group-5 { background: #8c6e4a !important; color: white !important; }
+.lookup-color-5 { background: #fdf8f0 !important; color: #5c3d1e; }
+.cell-lookup-5 { border-left: 2px solid #d4b896; }
+
+/* 主表列名默认背景 */
+.th-primary-col {
+    background: #f0faf0 !important;
+    color: #333;
+}
+
+/* 主表命中列 */
+.th-hit {
+    background: #c8e6c9 !important;
+    color: #1b5e20;
+    font-weight: 700;
+}
+
+/* 关联表列名 fallback */
+.th-lookup-col {
+    background: #fff3e0 !important;
+    color: #e65100;
+}
+
+/* === 表体样式 === */
+.result-table tbody td {
+    cursor: context-menu;
+    color: #444;
+    transition: background 0.1s;
+}
+
+/* 奇偶行交替 */
+.result-table tbody tr:nth-child(odd) td {
+    background: #ffffff;
+}
+
+.result-table tbody tr:nth-child(even) td {
+    background: #fafbfc;
+}
+
+/* 悬停整行高亮 */
+.result-table tbody tr:hover td {
+    background: #e3f2fd !important;
+}
+
+/* === ID 列 === */
+.cell-id {
+    background: #e3f2fd !important;
+    font-weight: 700;
+    text-align: center;
+    color: #1565c0;
+    border-right: 2px solid #bbdefb !important;
+    font-size: 13px;
+    position: sticky;
+    left: 0;
+    z-index: 1;
+}
+
+/* 主表数据列 - 绿色系 */
+.cell-hit {
+    background: #f1f8e9 !important;
+    color: #33691e;
+    font-weight: 500;
+}
+
+/* 关联表数据 - 默认无特殊样式，干净展示 */
+
+/* === 空值处理（简化，不再用 ::after 插入文字） === */
+.cell-empty-warning {
+    background: #fff8e1 !important;
+}
+
+/* 无匹配：用极淡灰色而不是 - 符号 */
+.cell-no-match {
+    color: #e0e0e0;
+    text-align: center;
+    font-size: 11px;
+}
+
+/* === 问题行：未匹配到关联 === */
+.row-no-lookup td {
+    background: #ffebee !important;
+    color: #b71c1c !important;
+    font-weight: 500;
+}
+
+.cell-id-warning {
+    background: #d32f2f !important;
+    color: white !important;
+    font-weight: 700;
+    border-right: 2px solid #b71c1c !important;
+}
+
+.cell-no-match-warning {
+    background: #d32f2f !important;
+    color: white !important;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+/* 未找到的行 */
+.row-notfound td {
+    background: #ffebee !important;
+    color: #b71c1c !important;
+}
+
+.cell-notfound {
+    color: #c62828;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* === ID 分组：同一 ID 的子行用左侧色条标识 === */
+.result-table tbody tr[data-row-id] td:first-child {
+    border-left: 3px solid #4a90d9;
+}
+
+.result-table tbody tr.row-no-lookup td:first-child {
+    border-left: 3px solid #d32f2f;
+}
+
+/* === 右键菜单 === */
+.ctx-menu {
+    position: fixed;
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    z-index: 9999;
+    min-width: 160px;
+    padding: 4px 0;
+}
+
+/* === 列折叠 === */
+.collapse-select-start {
+    outline: 3px solid #4a90d9 !important;
+    outline-offset: -2px;
+    animation: pulse-border 1s infinite;
+}
+
+@keyframes pulse-border {
+    0%, 100% { outline-color: #4a90d9; }
+    50% { outline-color: #90caf9; }
+}
+
+.collapse-hint {
+    padding: 6px 14px;
+    background: #e3f2fd;
+    color: #1565c0;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 4px;
+    margin-bottom: 6px;
+    text-align: center;
+    animation: fadeIn 0.2s;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.collapse-placeholder {
+    background: linear-gradient(135deg, #e3f2fd, #bbdefb) !important;
+    color: #1565c0 !important;
+    text-align: center !important;
+    cursor: pointer !important;
+    padding: 4px 6px !important;
+    min-width: 40px !important;
+    max-width: 80px !important;
+    border-left: 2px solid #64b5f6 !important;
+    border-right: 2px solid #64b5f6 !important;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    transition: all 0.15s;
+}
+
+.collapse-placeholder:hover {
+    background: linear-gradient(135deg, #bbdefb, #90caf9) !important;
+    transform: scale(1.05);
+}
+
+.collapse-tag {
+    font-size: 10px;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.collapse-tag small {
+    opacity: 0.7;
+}
+
+.collapse-placeholder-cell {
+    text-align: center !important;
+    min-width: 8px !important;
+    max-width: 8px !important;
+    padding: 0 !important;
+    background: linear-gradient(to bottom, #e3f2fd, #f5f5f5) !important;
+    border-left: 2px solid #90caf9 !important;
+    border-right: 2px solid #90caf9 !important;
+}
+
+.ctx-menu-item {
+    padding: 8px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.12s;
+}
+
+.ctx-menu-item:hover {
+    background: #e3f2fd;
+    color: #1565c0;
+}
+
+.ctx-menu-sep {
+    height: 1px;
+    background: #f0f0f0;
+    margin: 4px 0;
+}
+
+/* === 警告提示 === */
+.result-warning {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: #ffebee;
+    border: 1px solid #ef9a9a;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #b71c1c;
+    line-height: 1.8;
+}
+
+.warning-id {
+    display: inline-block;
+    background: #d32f2f;
+    color: white;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 2px 3px;
+}
+
+/* 无结果提示 */
+.no-result {
+    text-align: center;
+    padding: 60px 20px;
+    color: #bbb;
+    font-size: 15px;
+}
+
+/* === Result Section === */
+.result-section {
+    margin-top: 20px;
+}
+
+/* === Responsive === */
+@media (max-width: 768px) {
+    .steps-indicator {
+        gap: 20px;
+    }
+    
+    .query-section {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .query-input-group input,
+    .query-input-group select {
+        min-width: unset;
+        width: 100%;
+    }
+}

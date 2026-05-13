@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>表格对照工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- 顶部标题 -->
+        <header class="app-header">
+            <h1>表格对照工具</h1>
+            <p class="subtitle">上传多个 Excel 表格，通过唯一 ID 关联对照信息</p>
+            <button class="btn btn-clear-cache" id="btn-clear-cache" title="清除缓存的表格数据和配置，重新开始">清除缓存重来</button>
+        </header>
+
+        <!-- 步骤指示器 -->
+        <div class="steps-indicator">
+            <div class="step active" data-step="1">
+                <span class="step-number">1</span>
+                <span class="step-label">上传表格</span>
+            </div>
+            <div class="step" data-step="2">
+                <span class="step-number">2</span>
+                <span class="step-label">设置关联</span>
+            </div>
+            <div class="step" data-step="3">
+                <span class="step-number">3</span>
+                <span class="step-label">查询对照</span>
+            </div>
+        </div>
+
+        <!-- 步骤 1: 上传表格 -->
+        <section class="step-panel" id="step1-panel">
+            <h2>上传 Excel 表格</h2>
+            <p class="hint">支持 .xlsx / .xls 格式，可上传 2 个或多个表格</p>
+            
+            <div class="upload-area" id="upload-area">
+                <div class="upload-icon">📁</div>
+                <p>拖拽文件到此处，或点击选择文件</p>
+                <input type="file" id="file-input" multiple accept=".xlsx,.xls" hidden>
+            </div>
+
+            <div class="uploaded-files" id="uploaded-files"></div>
+
+            <div class="step-actions">
+                <button class="btn btn-primary" id="btn-next-step1" disabled>下一步：设置关联</button>
+            </div>
+        </section>
+
+        <!-- 步骤 2: 设置关联列 -->
+        <section class="step-panel hidden" id="step2-panel">
+            <h2>设置关联</h2>
+            <p class="hint">选择主表并为每个关联表指定查找键列，工具会自动扫描主表中的值去关联表匹配</p>
+            
+            <div class="relation-config" id="relation-config"></div>
+
+            <div class="step-actions">
+                <button class="btn btn-secondary" id="btn-back-step2">上一步</button>
+                <button class="btn btn-primary" id="btn-next-step2">下一步：查询对照</button>
+            </div>
+        </section>
+
+        <!-- 步骤 3: 查询对照 -->
+        <section class="step-panel hidden" id="step3-panel">
+            <h2>查询对照</h2>
+            <p class="hint">指定要对照的 ID 范围，工具会自动扫描主表中所有列的值去关联表匹配</p>
+
+            <div class="query-section">
+                <div class="query-row">
+                    <div class="query-input-group">
+                        <label>主表：</label>
+                        <select id="primary-table-select" disabled></select>
+                    </div>
+                    <div class="query-input-group">
+                        <label>筛选列（选择用哪列来确定对照范围）：</label>
+                        <select id="filter-col-select"></select>
+                    </div>
+                </div>
+                <div class="query-row">
+                    <div class="query-input-group full-width">
+                        <label>输入要对照的 ID 范围：</label>
+                        <input type="text" id="query-ids" placeholder="支持格式：10001~10100（范围）、10001,10002,10003（逐个）、或混合使用">
+                        <span class="input-hint">范围用 ~ 或 - 连接，多个用逗号分隔，如：10001~10100, 20001, 20005~20010</span>
+                    </div>
+                </div>
+                
+                <button class="btn btn-primary" id="btn-query">查询对照</button>
+            </div>
+
+            <div class="result-section" id="result-section"></div>
+
+            <div class="step-actions">
+                <button class="btn btn-secondary" id="btn-back-step3">上一步</button>
+                <button class="btn btn-export" id="btn-export" style="display:none;">导出结果</button>
+            </div>
+        </section>
+    </div>
+
+    <!-- SheetJS (XLSX) 本地引用 -->
+    <script src="xlsx.full.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
