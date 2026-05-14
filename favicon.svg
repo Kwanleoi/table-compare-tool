@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 背景圆角方块 -->
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="#4a90d9"/>
+  
+  <!-- 左表格 -->
+  <rect x="8" y="14" width="22" height="36" rx="3" fill="white" opacity="0.95"/>
+  <rect x="8" y="14" width="22" height="8" rx="3" fill="#52c41a"/>
+  <rect x="8" y="22" width="22" height="0.5" fill="#52c41a" opacity="0.1"/>
+  <line x1="10" y1="27" x2="28" y2="27" stroke="#ccc" stroke-width="0.5"/>
+  <line x1="10" y1="33" x2="28" y2="33" stroke="#ccc" stroke-width="0.5"/>
+  <line x1="10" y1="39" x2="28" y2="39" stroke="#ccc" stroke-width="0.5"/>
+  <line x1="10" y1="45" x2="28" y2="45" stroke="#ccc" stroke-width="0.5"/>
+  <!-- 左表数据行 -->
+  <rect x="10" y="24" width="8" height="2" rx="1" fill="#52c41a" opacity="0.6"/>
+  <rect x="20" y="24" width="6" height="2" rx="1" fill="#999" opacity="0.4"/>
+  <rect x="10" y="30" width="8" height="2" rx="1" fill="#52c41a" opacity="0.6"/>
+  <rect x="20" y="30" width="6" height="2" rx="1" fill="#999" opacity="0.4"/>
+  <rect x="10" y="36" width="8" height="2" rx="1" fill="#52c41a" opacity="0.6"/>
+  <rect x="20" y="36" width="6" height="2" rx="1" fill="#999" opacity="0.4"/>
+  <rect x="10" y="42" width="8" height="2" rx="1" fill="#52c41a" opacity="0.6"/>
+  <rect x="20" y="42" width="6" height="2" rx="1" fill="#999" opacity="0.4"/>
+  
+  <!-- 右表格 -->
+  <rect x="34" y="14" width="22" height="36" rx="3" fill="white" opacity="0.95"/>
+  <rect x="34" y="14" width="22" height="8" rx="3" fill="#fa8c16"/>
+  <line x1="36" y1="27" x2="54" y2="27" stroke="#ccc" stroke-width="0.5"/>
+  <line x1="36" y1="33" x2="54" y2="33" stroke="#ccc" stroke-width="0.5"/>
+  <line x1="36" y1="39" x2="54" y2="39" stroke="#ccc" stroke-width="0.5"/>
+  <line x1="36" y1="45" x2="54" y2="45" stroke="#ccc" stroke-width="0.5"/>
+  <!-- 右表数据行 -->
+  <rect x="36" y="24" width="8" height="2" rx="1" fill="#fa8c16" opacity="0.6"/>
+  <rect x="46" y="24" width="6" height="2" rx="1" fill="#999" opacity="0.4"/>
+  <rect x="36" y="30" width="8" height="2" rx="1" fill="#fa8c16" opacity="0.6"/>
+  <rect x="46" y="30" width="6" height="2" rx="1" fill="#999" opacity="0.4"/>
+  <rect x="36" y="36" width="8" height="2" rx="1" fill="#fa8c16" opacity="0.6"/>
+  <rect x="46" y="36" width="6" height="2" rx="1" fill="#999" opacity="0.4"/>
+  <rect x="36" y="42" width="8" height="2" rx="1" fill="#fa8c16" opacity="0.6"/>
+  <rect x="46" y="42" width="6" height="2" rx="1" fill="#999" opacity="0.4"/>
+  
+  <!-- 中间连接箭头 -->
+  <path d="M29 24 L35 24" stroke="white" stroke-width="1.5" opacity="0.8"/>
+  <path d="M29 30 L35 30" stroke="white" stroke-width="1.5" opacity="0.8"/>
+  <path d="M29 36 L35 36" stroke="white" stroke-width="1.5" opacity="0.8"/>
+  <path d="M29 42 L35 42" stroke="white" stroke-width="1.5" opacity="0.8"/>
+  <circle cx="32" cy="24" r="1" fill="white" opacity="0.9"/>
+  <circle cx="32" cy="30" r="1" fill="white" opacity="0.9"/>
+  <circle cx="32" cy="36" r="1" fill="white" opacity="0.9"/>
+  <circle cx="32" cy="42" r="1" fill="white" opacity="0.9"/>
+</svg>
