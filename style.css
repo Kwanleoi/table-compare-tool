@@ -846,7 +846,6 @@ body {
 
 .collapse-placeholder:hover {
     background: linear-gradient(135deg, #bbdefb, #90caf9) !important;
-    transform: scale(1.05);
 }
 
 .collapse-tag {

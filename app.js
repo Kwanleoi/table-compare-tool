@@ -242,6 +242,8 @@ function toggleSourceCols(allCb) {
 function removeLookupTable(idx) {
     const primaryName = AppState.tables[+($('config-primary-table')?.value)]?.name;
     AppState.tables.splice(idx, 1);
+    // 索引变了，清空旧配置避免错乱
+    AppState.lookupConfigs = [];
     if (AppState.tables.length < 2) {
         alert('至少需要保留 2 个表格');
         goToStep(1); renderUploadedFiles(); updateStep1Button(); return;
@@ -292,6 +294,13 @@ function buildQueryUI() {
         return score(a) - score(b);
     });
     $filterColSelect.innerHTML = sorted.map(h => `<option value="${h}">${h}</option>`).join('');
+
+    // 清空上一次的查询结果
+    $resultSection.innerHTML = '';
+    $btnExport.style.display = 'none';
+    AppState.lastResults = null;
+    AppState.lastPrimaryTable = null;
+    AppState.lastLookupMaps = null;
 }
 
 $btnBackStep3.addEventListener('click', () => goToStep(2));
@@ -407,8 +416,9 @@ function topologicalSort(maps, primaryIdx) {
 function parseIdInput(raw) {
     const ids = [];
     raw.split(/[,，]+/).map(s => s.trim()).filter(Boolean).forEach(part => {
-        const m = part.match(/^(\d+)\s*[~\-～]\s*(\d+)$/);
-        if (m) {
+        // 范围匹配：必须是两个正整数中间用 ~ 或 - 连接（减号两侧必须是数字）
+        const m = part.match(/^(\d+)\s*[~～]\s*(\d+)$/) || part.match(/^(\d+)\s*-\s*(\d+)$/);
+        if (m && +m[1] >= 0 && +m[2] >= 0) {
             const [lo, hi] = [Math.min(+m[1], +m[2]), Math.max(+m[1], +m[2])];
             const cap = Math.min(hi, lo + 10000);
             if (hi > cap) alert(`范围 ${part} 太大，已截断为前 10000 个`);
@@ -628,49 +638,115 @@ function initCollapseFeature() {
 
 function collapseRows(from, to) {
     const table = $('result-table'); if (!table) return;
-    const cnt = to - from - 1; if (cnt <= 0) return;
+    const hiddenRows = AppState._hiddenRows = AppState._hiddenRows || new Set();
 
-    // 隐藏中间的行
-    for (let i = from + 1; i < to; i++) {
-        const tr = table.querySelector(`tbody tr[data-row-idx="${i}"]`);
-        if (tr) tr.style.display = 'none';
-    }
+    // 收集 from 和 to 行的 row-id（要保留可见）
+    const fromId = table.querySelector(`tbody tr[data-row-idx="${from}"]`)?.dataset.rowId;
+    const toId = table.querySelector(`tbody tr[data-row-idx="${to}"]`)?.dataset.rowId;
 
-    // 在 from 行后面显示一个提示行
-    const fromRow = table.querySelector(`tbody tr[data-row-idx="${from}"]`);
-    if (fromRow) {
-        const totalCols = fromRow.querySelectorAll('td').length;
-        const hintRow = document.createElement('tr');
-        hintRow.className = 'row-collapse-hint';
-        hintRow.dataset.rowFrom = from;
-        hintRow.dataset.rowTo = to;
-        hintRow.innerHTML = `<td colspan="${totalCols}" class="cell-row-collapse-hint" title="点击展开 ${cnt} 行">▶ 已折叠 ${cnt} 行（点击展开）</td>`;
-        hintRow.onclick = () => expandRows(from, to, hintRow);
-        fromRow.after(hintRow);
-    }
+    // 把中间的行加入隐藏集合
+    table.querySelectorAll('tbody tr[data-row-idx]').forEach(tr => {
+        const idx = +tr.dataset.rowIdx;
+        const id = tr.dataset.rowId;
+        if (idx > from && idx < to && id !== fromId && id !== toId) {
+            hiddenRows.add(idx);
+        }
+    });
 
-    updateVisibilityStatus();
+    applyRowVisibility();
 }
 
-function expandRows(from, to, hintRow) {
+function expandRows(from, to) {
+    const hiddenRows = AppState._hiddenRows; if (!hiddenRows) return;
+    // 恢复 from+1 到 to 范围内的所有行
+    for (let i = from + 1; i <= to; i++) hiddenRows.delete(i);
+    applyRowVisibility();
+}
+
+/**
+ * 统一行可见性处理：隐藏行 + 生成提示条
+ * 所有行隐藏操作最终都调这个函数
+ */
+function applyRowVisibility() {
     const table = $('result-table'); if (!table) return;
+    const hiddenRows = AppState._hiddenRows || new Set();
 
-    // 恢复隐藏的行
-    for (let i = from + 1; i < to; i++) {
-        const tr = table.querySelector(`tbody tr[data-row-idx="${i}"]`);
-        if (tr) tr.style.display = '';
+    // 移除旧的提示条
+    table.querySelectorAll('.row-collapse-hint, .row-ctx-hide-hint').forEach(el => el.remove());
+
+    // 隐藏/显示行
+    table.querySelectorAll('tbody tr[data-row-idx]').forEach(tr => {
+        tr.style.display = hiddenRows.has(+tr.dataset.rowIdx) ? 'none' : '';
+    });
+
+    // 生成提示条：把连续隐藏的行分组，每组一条提示
+    if (hiddenRows.size === 0) { updateVisibilityStatus(); return; }
+
+    const sorted = [...hiddenRows].sort((a, b) => a - b);
+    const groups = [];
+    let gStart = sorted[0], gEnd = sorted[0];
+    for (let i = 1; i < sorted.length; i++) {
+        // 检查 gEnd 和 sorted[i] 之间是否有可见的不同 ID
+        let hasVisibleBetween = false;
+        const gEndId = table.querySelector(`tbody tr[data-row-idx="${gEnd}"]`)?.dataset.rowId;
+        for (let j = gEnd + 1; j < sorted[i]; j++) {
+            const tr = table.querySelector(`tbody tr[data-row-idx="${j}"]`);
+            if (tr && !hiddenRows.has(j) && tr.dataset.rowId !== gEndId) {
+                hasVisibleBetween = true; break;
+            }
+        }
+        if (!hasVisibleBetween) {
+            gEnd = sorted[i];
+        } else {
+            groups.push([gStart, gEnd]);
+            gStart = sorted[i]; gEnd = sorted[i];
+        }
     }
+    groups.push([gStart, gEnd]);
 
-    // 移除提示行
-    if (hintRow) hintRow.remove();
+    const totalColCount = table.querySelectorAll('.header-cols th').length + 1;
+
+    groups.forEach(([gs, ge]) => {
+        // 按唯一 ID 计数
+        const ids = new Set();
+        for (let i = gs; i <= ge; i++) {
+            const tr = table.querySelector(`tbody tr[data-row-idx="${i}"]`);
+            if (tr) ids.add(tr.dataset.rowId);
+        }
+        const cnt = ids.size;
+        if (cnt === 0) return;
+
+        // 找插入位置：gs 前面最近的可见行
+        let insertAfter = null;
+        for (let i = gs - 1; i >= 0; i--) {
+            const tr = table.querySelector(`tbody tr[data-row-idx="${i}"]`);
+            if (tr && tr.style.display !== 'none') {
+                // 找该 row-id 的最后一个子行
+                const rid = tr.dataset.rowId;
+                table.querySelectorAll(`tbody tr[data-row-id="${rid}"]`).forEach(r => insertAfter = r);
+                break;
+            }
+        }
+        if (!insertAfter) {
+            const first = table.querySelector('tbody tr[data-row-idx]');
+            if (first) insertAfter = first;
+        }
+
+        if (insertAfter) {
+            const hintRow = document.createElement('tr');
+            hintRow.className = 'row-collapse-hint';
+            hintRow.dataset.rowFrom = gs - 1;
+            hintRow.dataset.rowTo = ge + 1;
+            hintRow.innerHTML = `<td colspan="${totalColCount}" class="cell-row-collapse-hint" title="点击展开">▶ 已隐藏 ${cnt} 行（点击展开）</td>`;
+            hintRow.onclick = () => {
+                for (let i = gs; i <= ge; i++) hiddenRows.delete(i);
+                applyRowVisibility();
+            };
+            insertAfter.after(hintRow);
+        }
+    });
 
     updateVisibilityStatus();
-
-    // 滚动到位置
-    setTimeout(() => {
-        const target = table.querySelector(`tbody tr[data-row-idx="${from}"]`);
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }, 50);
 }
 
 function showHint(msg) {
@@ -716,6 +792,7 @@ function collapseColumns(from, to) {
         if (!td._origHTML) { td._origHTML = td.innerHTML; td._origCls = td.className; }
         td.className = 'collapse-placeholder-cell'; td.innerHTML = '';
     });
+
     updateVisibilityStatus();
 }
 
@@ -723,9 +800,26 @@ function expandColumns(from, to) {
     const table = $('result-table'); if (!table) return;
     const pi = from + 1;
 
+    // 恢复折叠范围内的列
     for (let i = from + 1; i < to; i++)
         table.querySelectorAll(`[data-col-idx="${i}"]`).forEach(c => c.style.display = '');
 
+    // 同时清除右键隐藏集合中紧邻折叠区域右侧的连续列
+    if (AppState._hiddenCols) {
+        let expandRight = to;
+        while (AppState._hiddenCols.has(expandRight)) {
+            AppState._hiddenCols.delete(expandRight);
+            table.querySelectorAll(`[data-col-idx="${expandRight}"]`).forEach(c => c.style.display = '');
+            expandRight++;
+        }
+        // 紧邻左侧（from 本身如果被右键隐藏）
+        if (AppState._hiddenCols.has(from)) {
+            AppState._hiddenCols.delete(from);
+            table.querySelectorAll(`[data-col-idx="${from}"]`).forEach(c => c.style.display = '');
+        }
+    }
+
+    // 恢复占位符列表头
     const ph = table.querySelector(`.header-cols [data-col-idx="${pi}"]`);
     if (ph?._origHTML !== undefined) {
         ph.innerHTML = ph._origHTML; ph.className = ph._origCls || '';
@@ -747,11 +841,19 @@ function updateVisibilityStatus() {
     const btn = $('btn-show-all'), cnt = $('hidden-count');
 
     const collapsed = table.querySelectorAll('.header-cols .collapse-placeholder').length;
-    const hidden = table.querySelectorAll('thead .header-cols [data-col-idx][style*="display: none"]').length;
-    const total = collapsed + hidden;
+    const hiddenColsCount = table.querySelectorAll('thead .header-cols [data-col-idx][style*="display: none"]').length;
+    
+    // 行按唯一 ID 统计
+    const hiddenRowIds = new Set();
+    table.querySelectorAll('tbody tr[data-row-idx][style*="display: none"]').forEach(tr => {
+        hiddenRowIds.add(tr.dataset.rowId);
+    });
+    const hiddenRowsCount = hiddenRowIds.size;
+    
+    const total = collapsed + hiddenColsCount + hiddenRowsCount;
 
     if (btn) btn.style.display = total > 0 ? '' : 'none';
-    if (cnt) cnt.textContent = total > 0 ? `已隐藏/折叠 ${total} 列` : '';
+    if (cnt) cnt.textContent = total > 0 ? `已隐藏/折叠 ${collapsed + hiddenColsCount} 列、${hiddenRowsCount} 行` : '';
 
     // 更新分组 colspan
     const gRow = table.querySelector('.header-group'), cRow = table.querySelector('.header-cols');
@@ -771,7 +873,12 @@ function updateVisibilityStatus() {
 
     // 展开全部按钮
     if (btn) btn.onclick = () => {
+        // 展开折叠的列
         table.querySelectorAll('.header-cols .collapse-placeholder').forEach(p => expandColumns(+p.dataset.colFrom, +p.dataset.colTo));
+        // 展开折叠的行
+        if (AppState._hiddenRows) AppState._hiddenRows.clear();
+        table.querySelectorAll('.row-collapse-hint').forEach(el => el.remove());
+        // 恢复所有隐藏的列和行
         table.querySelectorAll('[data-col-idx]').forEach(c => c.style.display = '');
         table.querySelectorAll('tbody tr[data-row-idx]').forEach(r => r.style.display = '');
         updateVisibilityStatus();
@@ -796,11 +903,9 @@ function initContextMenu() {
     const table = $('result-table'), menu = $('ctx-menu');
     if (!table || !menu) return;
 
-    // 避免重复绑定
-    if (table._ctxBound) return;
-    table._ctxBound = true;
-
-    const hiddenCols = new Set(), hiddenRows = new Set();
+    // 每次查询后 table 是新 DOM，重新初始化隐藏集合
+    const hiddenCols = AppState._hiddenCols = new Set();
+    const hiddenRows = AppState._hiddenRows = AppState._hiddenRows || new Set();
     let tCol = null, tRow = null;
 
     table.addEventListener('contextmenu', e => {
@@ -824,8 +929,25 @@ function initContextMenu() {
     menu.onclick = e => {
         const a = e.target.closest('[data-action]')?.dataset.action;
         if (a === 'hide-col' && tCol != null) { hiddenCols.add(tCol); apply(); }
-        else if (a === 'hide-row' && tRow != null) { hiddenRows.add(tRow); apply(); }
-        else if (a === 'show-all') { hiddenCols.clear(); hiddenRows.clear(); apply(); }
+        else if (a === 'hide-row' && tRow != null) {
+            // 找到该行的 row-id，把同一 ID 的所有子行 idx 都加入隐藏集合
+            const t = $('result-table');
+            const tr = t?.querySelector(`tbody tr[data-row-idx="${tRow}"]`);
+            const rowId = tr?.dataset.rowId;
+            if (rowId && t) {
+                t.querySelectorAll(`tbody tr[data-row-id="${rowId}"]`).forEach(r => hiddenRows.add(+r.dataset.rowIdx));
+            } else {
+                hiddenRows.add(tRow);
+            }
+            apply();
+        }
+        else if (a === 'show-all') {
+            hiddenCols.clear(); hiddenRows.clear();
+            // 展开所有列折叠
+            const t = $('result-table');
+            if (t) t.querySelectorAll('.header-cols .collapse-placeholder').forEach(p => expandColumns(+p.dataset.colFrom, +p.dataset.colTo));
+            apply(); applyRowVisibility();
+        }
         menu.style.display = 'none';
     };
 
@@ -834,20 +956,89 @@ function initContextMenu() {
     function apply() {
         const t = $('result-table'); if (!t) return;
         
-        // 收集被折叠功能隐藏的列索引（不要触碰这些列）
+        // === 列处理 ===
         const collapsedCols = new Set();
         t.querySelectorAll('.header-cols .collapse-placeholder').forEach(ph => {
             const from = +ph.dataset.colFrom, to = +ph.dataset.colTo;
-            for (let i = from + 2; i < to; i++) collapsedCols.add(i); // from+1 是占位符本身，from+2~to-1 是隐藏的
+            for (let i = from + 2; i < to; i++) collapsedCols.add(i);
         });
         
         t.querySelectorAll('[data-col-idx]').forEach(c => {
             const idx = +c.dataset.colIdx;
-            if (collapsedCols.has(idx)) return; // 跳过折叠隐藏的列
+            if (collapsedCols.has(idx)) return;
+            // 先还原被右键占位符改过的单元格
+            if (c._origHTML !== undefined && !hiddenCols.has(idx)) {
+                c.innerHTML = c._origHTML; c.className = c._origCls || '';
+                c.onclick = null; c.title = '';
+                delete c._origHTML; delete c._origCls;
+            }
             c.style.display = hiddenCols.has(idx) ? 'none' : '';
         });
-        t.querySelectorAll('tbody tr[data-row-idx]').forEach(r => { r.style.display = hiddenRows.has(+r.dataset.rowIdx) ? 'none' : ''; });
-        updateVisibilityStatus();
+
+        // 更新列折叠占位符的计数（合并相邻的右键隐藏列）
+        const coveredByCollapse = new Set(); // 被折叠占位符覆盖的右键隐藏列
+        t.querySelectorAll('.header-cols .collapse-placeholder').forEach(ph => {
+            const from = +ph.dataset.colFrom, to = +ph.dataset.colTo;
+            let totalHidden = to - from - 1;
+            let r = to;
+            while (hiddenCols.has(r)) { coveredByCollapse.add(r); totalHidden++; r++; }
+            let l = from;
+            while (l > 0 && hiddenCols.has(l)) { coveredByCollapse.add(l); totalHidden++; l--; }
+            ph.innerHTML = `<span class="collapse-tag">${totalHidden} 列<br><small>点击展开</small></span>`;
+            ph.title = `点击展开 ${totalHidden} 列`;
+        });
+
+        // 为独立的右键隐藏列组生成可点击占位符
+        // 先还原所有被 apply 变成占位符的列头（防止重复）
+        t.querySelectorAll('.header-cols .ctx-hide-placeholder').forEach(ph => {
+            if (ph._origHTML !== undefined) {
+                ph.innerHTML = ph._origHTML; ph.className = ph._origCls || '';
+                ph.onclick = null; ph.title = '';
+                delete ph._origHTML; delete ph._origCls;
+            }
+        });
+
+        if (hiddenCols.size > 0) {
+            // 找出独立的右键隐藏列（不被折叠覆盖的）
+            const independentHidden = [...hiddenCols].filter(c => !coveredByCollapse.has(c)).sort((a, b) => a - b);
+            
+            // 分组连续的
+            if (independentHidden.length > 0) {
+                const colGroups = [];
+                let gs = independentHidden[0], ge = independentHidden[0];
+                for (let i = 1; i < independentHidden.length; i++) {
+                    if (independentHidden[i] === ge + 1) { ge = independentHidden[i]; }
+                    else { colGroups.push([gs, ge]); gs = independentHidden[i]; ge = independentHidden[i]; }
+                }
+                colGroups.push([gs, ge]);
+
+                // 每组的第一列变成可点击占位符
+                colGroups.forEach(([gs, ge]) => {
+                    const cnt = ge - gs + 1;
+                    const th = t.querySelector(`.header-cols [data-col-idx="${gs}"]`);
+                    if (th && !th.classList.contains('collapse-placeholder')) {
+                        th.style.display = '';
+                        if (!th._origHTML) { th._origHTML = th.innerHTML; th._origCls = th.className; }
+                        th.className = 'ctx-hide-placeholder collapse-placeholder';
+                        th.innerHTML = `<span class="collapse-tag">${cnt} 列<br><small>点击恢复</small></span>`;
+                        th.title = `点击恢复 ${cnt} 列`;
+                        th.onclick = () => {
+                            for (let i = gs; i <= ge; i++) hiddenCols.delete(i);
+                            apply();
+                        };
+                    }
+                    // tbody 对应列也显示为窄条
+                    t.querySelectorAll(`tbody [data-col-idx="${gs}"]`).forEach(td => {
+                        td.style.display = '';
+                        if (!td._origHTML) { td._origHTML = td.innerHTML; td._origCls = td.className; }
+                        td.className = 'collapse-placeholder-cell'; td.innerHTML = '';
+                    });
+                });
+            }
+        }
+
+        // === 行处理（统一交给 applyRowVisibility） ===
+        applyRowVisibility();
     }
 }
 
