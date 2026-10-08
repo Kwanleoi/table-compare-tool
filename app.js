@@ -365,7 +365,9 @@ function executeQuery() {
             srcRows.forEach(sr => cols.forEach(col => {
                 const raw = String(sr[col] ?? '').trim();
                 if (!raw) return;
-                raw.split(/[,，;；、\s]+/).filter(Boolean).forEach(val => {
+                // 单元格常是 (1127500000,112750001,...) 这类结构，
+                // 括号/尖括号也当分隔符，否则首尾值会带着 (( 或 )) 匹配不上
+                raw.split(/[,，;；、\s()（）\[\]【】{}<>《》]+/).filter(Boolean).forEach(val => {
                     const list = map.get(val);
                     if (!list) return;
                     list.forEach(m => {
